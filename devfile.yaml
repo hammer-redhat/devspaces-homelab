@@ -41,9 +41,17 @@ commands:
   - id: download-codex-extension
     exec:
       commandLine: |
-        set -e
-        extension_url="$(curl -fsSL https://open-vsx.org/api/openai/chatgpt/linux-x64/latest | python3 -c 'import json, sys; print(json.load(sys.stdin)["files"]["download"])')"
-        curl --fail --silent --show-error --location "$extension_url" -o /tmp/openai.chatgpt.vsix
+        if ! curl --fail --silent --show-error --location --connect-timeout 10 --max-time 30 \
+          https://open-vsx.org/api/openai/chatgpt/linux-x64/latest -o /tmp/openai.chatgpt.json; then
+          echo "Codex extension download skipped: Open VSX is unreachable."
+          exit 0
+        fi
+        extension_url="$(python3 -c 'import json; print(json.load(open("/tmp/openai.chatgpt.json"))["files"]["download"])')"
+        if ! curl --fail --silent --show-error --location --connect-timeout 10 --max-time 60 \
+          "$extension_url" -o /tmp/openai.chatgpt.vsix; then
+          echo "Codex extension download skipped: VSIX download failed."
+          rm -f /tmp/openai.chatgpt.vsix
+        fi
       component: tooling-container
 events:
   postStart:
