@@ -3,6 +3,13 @@
 schemaVersion: 2.2.2
 metadata:
   name: devspaces-ansible-homelab
+attributes:
+  .vscode/extensions.json: |
+    {
+      "recommendations": [
+        "openai.chatgpt"
+      ]
+    }
 components:
   - name: tooling-container
     container:
