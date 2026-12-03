@@ -24,6 +24,8 @@ components:
           value: ~/.ansible/collections:/usr/share/ansible/collections:/projects/ansible-devspaces-demo/collections
         - name: KUBEDOCK_ENABLED
           value: "true"
+        - name: DEFAULT_EXTENSIONS
+          value: /tmp/openai.chatgpt.vsix
 commands:
   - id: ansible-navigator
     exec:
@@ -36,3 +38,13 @@ commands:
         ansible-navigator --ee false
       workingDir: ${PROJECTS_ROOT}/ansible-devspaces-demo
       component: tooling-container
+  - id: download-codex-extension
+    exec:
+      commandLine: |
+        set -e
+        extension_url="$(curl -fsSL https://open-vsx.org/api/openai/chatgpt/linux-x64/latest | python3 -c 'import json, sys; print(json.load(sys.stdin)["files"]["download"])')"
+        curl --fail --silent --show-error --location "$extension_url" -o /tmp/openai.chatgpt.vsix
+      component: tooling-container
+events:
+  postStart:
+    - download-codex-extension
